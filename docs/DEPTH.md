@@ -13,6 +13,7 @@
 | M5 | 业务裁决 | 把候选裁决为可接受或排除，记录业务依据和必要的数值。 | `src/beamfit/upright_fit/service.py`、`src/beamfit/upright_fit/fit_rules.py` | `tests/test_policy.py` |
 | M6 | 线上事件 | 把停用、授权、观测和预约事件绑定在对象修订与生效时刻上。 | `src/beamfit/hold_ledger/service.py`、`src/beamfit/hold_ledger/fold.py` | `tests/test_events.py` |
 | M7 | 响应记录 | 记载查询序号与裁决，产生可对账的结果及操作证据。 | `src/beamfit/beam_offer/service.py`、`src/beamfit/beam_offer/present.py` | `tests/test_receipt.py` |
+| M8 | 梁对榜 | 走现有 select-beam 入口，按认证配对码扩展搭档召回，双目标秩融合选伴，孤梁硬门控，发版后同步改判。 | `src/beamfit/pair_board/service.py`、`src/beamfit/pair_board/ranking.py`、`src/beamfit/pair_board/showcase.py` | `tests/test_pair_board.py` |
 
 ## 运行约束与回归验证
 
@@ -28,5 +29,11 @@
 | TRAP-50 | 两条召回路径分数级差过大 | 采用秩融合，缩放后排序一致 | `src/beamfit/load_postings/postings.py` | `tests/test_recall.py::TestRecall::test_rank_fusion_is_invariant_under_channel_scaling` |
 | TRAP-53 | 同批次其余请求有不同长度 | 按请求独立构造和裁决候选 | `src/beamfit/beam_offer/service.py` | `tests/test_receipt.py::TestReceipt::test_mixed_batch_matches_single_request` |
 | TRAP-54 | 词典更新时旧检索条目被复用 | 联动更新各阶段版本与输入指纹 | `src/beamfit/rack_editions/service.py` | `tests/test_receipt.py::TestReceipt::test_revision_invalidates_every_stage_and_returns_from_new_process` |
+| TRAP-55 | 榜位紧张时「贴近查询」与「货重余量」指向不同梁 | 搭档候选按两个目标分别定名次后 `1/(28+rank)` 秩融合，同分按余量兜底，保留全部候选名次 | `src/beamfit/pair_board/ranking.py` | `tests/test_pair_board.py::TestPairBoard::test_partner_selection_fuses_relevance_and_load_margin` |
+| TRAP-56 | 词面只命中一根梁，词面外的合规搭档被漏掉 | 以锚点认证配对码开 `pair_group` 扩展通道，扩展梁复用 M5 裁决，合规搭档照样入榜 | `src/beamfit/pair_board/service.py` | `tests/test_pair_board.py::TestPairBoard::test_non_lexical_compliant_partner_still_enters_board` |
+| TRAP-57 | 搭档禁售（停用/授权收窄/窗口/市场） | 孤梁记 `PAIR_PARTNER_UNAVAILABLE` 并附逐项不可售原因，不进入可发放梁对榜 | `src/beamfit/pair_board/service.py` | `tests/test_pair_board.py::TestPairBoard::test_blocked_partner_orphan_is_not_released_as_pair` |
+| TRAP-58 | 搭档可见但整对最低折减承载不足 | 阻断为 `PAIR_LOAD_INSUFFICIENT` 并保留限制构件与数值，孤梁不放行 | `src/beamfit/pair_board/service.py` | `tests/test_pair_board.py::TestPairBoard::test_pair_minimum_load_shortfall_blocks_orphan` |
+| TRAP-59 | 目录发版换入搭档后旧入口仍读旧召回/排位 | 梁对榜与 terms/index/policy 同快照构造并校验版号戳，同请求键重查在新版改判 | `src/beamfit/pair_board/service.py` | `tests/test_pair_board.py::TestPairBoard::test_catalog_release_swapping_partner_rejudges_same_entry` |
+| TRAP-60 | 榜位上限与在线延迟 | 榜单受 `limit` 截断并计数 omitted；只扩展种子配对码组，120+ 背景梁下毫秒级返回 | `src/beamfit/pair_board/service.py` | `tests/test_pair_board.py::TestPairBoard::test_board_respects_slot_limit`、`test_large_catalog_recall_and_latency` |
 
-变动的完整示例在 `sample_data/beam-batches.json`。依次执行登记、发布、正常查询、线上事件、退化查询、增量发布及回滚，由 `demo` 在独立台账重放。
+变动的完整示例在 `sample_data/beam-batches.json`。依次执行登记、发布、正常查询、线上事件、退化查询、增量发布及回滚，由 `demo` 在独立台账重放；`demo` 输出的 `pair_showcase` 追加 M8 五幕自校验回放（词面外搭档、双目标选伴、停用孤梁、承载不足、发版换伴改判），`checks.all_checks_passed` 为真即六类边界全部通过。

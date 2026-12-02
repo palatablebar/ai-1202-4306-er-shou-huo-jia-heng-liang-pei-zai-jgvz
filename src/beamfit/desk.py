@@ -5,6 +5,7 @@ from .load_postings import service as finder
 from .upright_fit import service as review
 from .hold_ledger import service as signals
 from .beam_offer import service as results
+from .pair_board import build_pair_board
 from .domain import MARKET, FIELD_RULES
 from .primitives import Principal, Problem, RequestFrame, integer, key, moment, record, vector
 from .store import Store
@@ -64,7 +65,8 @@ class Desk:
             live = signals.snapshot(connection,snapshot,question.at)
             draw = finder.retrieve(tokens,snapshot,question,live)
             examined = review.decide(draw,live,question,tokens)
-            decision = results.issue(connection,cached,account,checksum,question,tokens,draw,examined)
+            board = build_pair_board(question,tokens,snapshot,live,draw,examined)
+            decision = results.issue(connection,cached,account,checksum,question,tokens,draw,examined,board)
             answers.append(decision)
         return dict(decisions=answers,edition=snapshot.number)
 

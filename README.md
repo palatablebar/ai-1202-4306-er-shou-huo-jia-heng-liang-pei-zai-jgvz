@@ -11,7 +11,7 @@ PYTHONPATH=src python3 -m beamfit demo
 python3 -m unittest
 ```
 
-`demo` 使用临时台账，输出 `normal`、`degraded`、`updated` 与 `restored` 四个阶段。`initial_import.quarantine` 给出异常行号。`versions` 对应本次使用的词典、索引和业务裁决版号。`business_result` 是二手设备库管需要读取的结果。
+`demo` 使用临时台账，输出 `normal`、`degraded`、`updated` 与 `restored` 四个阶段，并追加 `pair_showcase` 梁对榜自校验回放。`initial_import.quarantine` 给出异常行号。`versions` 对应本次使用的词典、索引和业务裁决版号。`business_result` 是二手设备库管需要读取的结果；其中 `business_result.pair_board`（与响应顶层 `pair_board` 同对象）是能成对领用的梁件榜：锚点命中后按认证配对码扩展搭档召回，双目标秩融合兼顾查询贴近与货重余量，搭档禁售或整对最低承载不足时孤梁进入 `blocked` 而非榜单，发版换伴后同入口按新版号同步改判。字段与原因码见 [接口与数据说明](docs/SPEC.md) 的「成对领用梁件榜」。
 
 ## 常用命令
 
